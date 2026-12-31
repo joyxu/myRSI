@@ -1,0 +1,101 @@
+openapi: 3.1.0
+info:
+  title: RSI Platform API
+  version: 0.1.0
+  description: Starter API contract for a private Recursive Self-Improvement platform.
+servers:
+  - url: http://localhost:8000/api/v1
+paths:
+  /tasks:
+    post:
+      summary: Create a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string}
+                description: {type: [string, "null"]}
+                task_type: {type: string, default: general}
+      responses:
+        "201": {description: Task created}
+    get:
+      summary: List tasks
+      responses:
+        "200": {description: Task list}
+  /tasks/{task_id}/execute:
+    post:
+      summary: Execute task
+      parameters:
+        - in: path
+          name: task_id
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                input_payload: {type: object}
+                asset_snapshot: {type: object}
+      responses:
+        "202": {description: Execution accepted}
+  /experiments:
+    post:
+      summary: Create improvement experiment
+      responses:
+        "201": {description: Experiment created}
+  /experiments/{experiment_id}/candidates:
+    post:
+      summary: Create and evaluate candidate
+      parameters:
+        - in: path
+          name: experiment_id
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "201": {description: Candidate created}
+  /approvals/pending:
+    get:
+      summary: List pending approvals
+      responses:
+        "200": {description: Pending candidates}
+  /candidates/{candidate_id}/approval:
+    post:
+      summary: Approve or reject candidate
+      parameters:
+        - in: path
+          name: candidate_id
+          required: true
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reviewer, decision]
+              properties:
+                reviewer: {type: string}
+                decision:
+                  type: string
+                  enum: [approved, rejected, changes_requested]
+                comment: {type: [string, "null"]}
+      responses:
+        "200": {description: Decision recorded}
+  /candidates/{candidate_id}/promote:
+    post:
+      summary: Promote approved candidate
+      parameters:
+        - in: path
+          name: candidate_id
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        "200": {description: Candidate promoted}
+        "409": {description: Candidate not approved}
